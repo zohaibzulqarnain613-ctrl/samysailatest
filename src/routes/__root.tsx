@@ -132,6 +132,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "dns-prefetch",
         href: "https://images.pexels.com",
       },
+      // Chat widget host: resolve DNS early so the bubble appears quickly
+      // right after page load.
+      {
+        rel: "dns-prefetch",
+        href: "https://cdn.convocore.ai",
+      },
 
       {
         rel: "preload",
@@ -194,28 +200,38 @@ function DeferredChatBot() {
   const [shouldRender, setShouldRender] = useState(false);
   
   useEffect(() => {
-    // The chat widget is a ~380 KB third-party bundle. Load it on the visitor's
-    // first interaction (scroll / tap / mouse / key) or after 6s at the latest,
-    // so it never competes with the page's own first load.
-    const events = ['scroll', 'pointerdown', 'mousemove', 'keydown', 'touchstart'] as const;
+    // The chat widget is a ~380 KB third-party bundle. It starts loading the
+    // moment the page itself has finished loading (window "load"), so it
+    // appears right away but never competes with the page's first paint.
+    // A first interaction (scroll / tap / key) starts it even sooner.
+    const events = ['scroll', 'pointerdown', 'keydown', 'touchstart'] as const;
     let done = false;
+    let idleId: number | undefined;
     const load = () => {
       if (done) return;
       done = true;
       cleanup();
       if ('requestIdleCallback' in window) {
-        window.requestIdleCallback(() => setShouldRender(true), { timeout: 1500 });
+        // Short timeout: show the bubble within ~0.5s of page load at most.
+        idleId = window.requestIdleCallback(() => setShouldRender(true), { timeout: 500 });
       } else {
         setShouldRender(true);
       }
     };
-    const timer = setTimeout(load, 6000);
     const cleanup = () => {
-      clearTimeout(timer);
+      window.removeEventListener('load', load);
       events.forEach((e) => window.removeEventListener(e, load));
     };
-    events.forEach((e) => window.addEventListener(e, load, { once: true, passive: true }));
-    return cleanup;
+    if (document.readyState === 'complete') {
+      load();
+    } else {
+      window.addEventListener('load', load, { once: true });
+      events.forEach((e) => window.addEventListener(e, load, { once: true, passive: true }));
+    }
+    return () => {
+      cleanup();
+      if (idleId !== undefined && 'cancelIdleCallback' in window) window.cancelIdleCallback(idleId);
+    };
   }, []);
 
   if (!shouldRender) return null;

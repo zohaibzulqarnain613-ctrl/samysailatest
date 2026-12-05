@@ -6,17 +6,29 @@ declare global {
   }
 }
 
+// SamysAI Convocore chatbot (new agent). Replaces the previous widget
+// (pCKLFgnMUr7ITbTKd7gF). Mounted by DeferredChatBot in routes/__root.tsx
+// right after the page has finished loading.
+const CHATBOT_ID = 'vBkk1LVYc7IvqJPhUM1W';
+
 const ChatBot: FC = () => {
   useEffect(() => {
     if (document.getElementById('vg_bundle_script')) return;
 
+    // Overlay container the Convocore widget renders into.
+    if (!document.getElementById('VG_OVERLAY_CONTAINER')) {
+      const overlay = document.createElement('div');
+      overlay.id = 'VG_OVERLAY_CONTAINER';
+      overlay.style.width = '0';
+      overlay.style.height = '0';
+      document.body.appendChild(overlay);
+    }
+
     window.VG_CONFIG = {
-      ID: 'pCKLFgnMUr7ITbTKd7gF',
+      ID: CHATBOT_ID,
       region: 'na',
       render: 'bottom-right',
-      stylesheets: [
-        'https://cdn.convocore.ai/vg_live_build/styles.css',
-      ],
+      stylesheets: ['https://cdn.convocore.ai/vg_live_build/styles.css'],
     };
 
     const script = document.createElement('script');
