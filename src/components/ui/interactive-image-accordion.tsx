@@ -55,7 +55,7 @@ const accordionItems = [
 ];
 
 
-const AccordionItem = ({ item, isActive, onMouseEnter, isMobile, index }: { item: typeof accordionItems[0], isActive: boolean, onMouseEnter: () => void, isMobile: boolean, index: number }) => {
+const AccordionItem = ({ item, isActive, onMouseEnter, isMobile, near }: { item: typeof accordionItems[0], isActive: boolean, onMouseEnter: () => void, isMobile: boolean, index: number, near: boolean }) => {
   const Wrapper: any = isMobile ? 'div' : Link;
   const wrapperProps = isMobile
     ? { onClick: onMouseEnter, role: 'button' as const }
@@ -76,15 +76,17 @@ const AccordionItem = ({ item, isActive, onMouseEnter, isMobile, index }: { item
     >
       <div className={`absolute inset-0 z-0 ${item.imageFit === 'contain' ? 'bg-black' : ''}`}>
         <img
-          src={getOptimizedImageUrl(item.imageUrl, isActive ? 800 : 400)}
-          srcSet={getImageSrcSet(item.imageUrl, [800, 1200, 1600])}
+          // Images are only requested once the section is near the viewport, so
+          // they never compete with the hero on slow mobile connections.
+          src={near ? getOptimizedImageUrl(item.imageUrl, isActive ? 800 : 400) : undefined}
+          srcSet={near ? getImageSrcSet(item.imageUrl, [800, 1200, 1600]) : undefined}
           sizes={isActive ? "(max-width: 768px) 100vw, 800px" : "400px"}
           key={item.imageUrl}
           alt=""
           aria-hidden="true"
-          loading={index === 0 ? "eager" : "lazy"}
-          fetchPriority={index === 0 ? "high" : "auto"}
-          decoding={index === 0 ? "sync" : "async"}
+          loading="lazy"
+          fetchPriority="low"
+          decoding="async"
           className={`w-full h-full ${item.imageFit === 'contain' ? 'object-contain' : 'object-cover'}`}
           width="400"
           height="450"
@@ -134,6 +136,27 @@ const AccordionItem = ({ item, isActive, onMouseEnter, isMobile, index }: { item
 export function LandingAccordionItem() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isMobile, setIsMobile] = React.useState(false);
+  const [near, setNear] = useState(false);
+  const rootRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    const el = rootRef.current;
+    if (!el || !('IntersectionObserver' in window)) {
+      setNear(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setNear(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: '600px 0px' },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   React.useEffect(() => {
     const checkMobile = () => {
@@ -150,7 +173,7 @@ export function LandingAccordionItem() {
   };
 
   return (
-    <div className="relative bg-transparent overflow-hidden min-h-[500px]">
+    <div ref={rootRef} className="relative bg-transparent overflow-hidden min-h-[500px]">
       {/* Background Effects */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-20 left-10 w-96 h-96 bg-blue-500/[0.02] rounded-full filter blur-3xl animate-pulse"></div>
@@ -170,6 +193,7 @@ export function LandingAccordionItem() {
                   isActive={index === activeIndex}
                   onMouseEnter={() => handleItemHover(index)}
                   isMobile={isMobile}
+                  near={near}
                 />
               ))}
             </div>

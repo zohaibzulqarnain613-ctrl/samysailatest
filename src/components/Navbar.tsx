@@ -204,20 +204,26 @@ const Navbar: React.FC = () => {
           </div>
 
           {/* Mobile Menu Button */}
+          {/* Only mount (and download) the animated mobile menu on small screens;
+              desktop never needs that chunk. */}
           <div className="lg:hidden">
-            <Suspense
-              fallback={
+            {(() => {
+              const menuPlaceholder = (
                 <div className="flex items-center gap-2 p-2" aria-hidden="true">
                   <span className="h-5 flex items-center text-white text-sm font-bold uppercase tracking-widest">
                     Menu
                   </span>
                   <span className="w-4 h-4" />
                 </div>
-              }
-            >
-              <SterlingGateKineticNavigation />
-            </Suspense>
-
+              );
+              return isMobile ? (
+                <Suspense fallback={menuPlaceholder}>
+                  <SterlingGateKineticNavigation />
+                </Suspense>
+              ) : (
+                menuPlaceholder
+              );
+            })()}
           </div>
         </div>
       </div>

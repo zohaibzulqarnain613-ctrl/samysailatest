@@ -194,15 +194,28 @@ function DeferredChatBot() {
   const [shouldRender, setShouldRender] = useState(false);
   
   useEffect(() => {
-    const timer = setTimeout(() => {
+    // The chat widget is a ~380 KB third-party bundle. Load it on the visitor's
+    // first interaction (scroll / tap / mouse / key) or after 6s at the latest,
+    // so it never competes with the page's own first load.
+    const events = ['scroll', 'pointerdown', 'mousemove', 'keydown', 'touchstart'] as const;
+    let done = false;
+    const load = () => {
+      if (done) return;
+      done = true;
+      cleanup();
       if ('requestIdleCallback' in window) {
-        // Timeout guarantees the chatbot mounts even when the main thread stays busy.
         window.requestIdleCallback(() => setShouldRender(true), { timeout: 1500 });
       } else {
         setShouldRender(true);
       }
-    }, 3000);
-    return () => clearTimeout(timer);
+    };
+    const timer = setTimeout(load, 6000);
+    const cleanup = () => {
+      clearTimeout(timer);
+      events.forEach((e) => window.removeEventListener(e, load));
+    };
+    events.forEach((e) => window.addEventListener(e, load, { once: true, passive: true }));
+    return cleanup;
   }, []);
 
   if (!shouldRender) return null;
