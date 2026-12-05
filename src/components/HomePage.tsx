@@ -6,6 +6,7 @@ import SplineScene from '@/components/SplineScene';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import { cn } from '@/lib/utils';
 import { whenPageIdle } from '@/lib/when-page-idle';
+import GatewayFlow from '@/components/ui/gateway-flow';
 
 const HERO_TITLE = "Scale Your Business with AI-Powered Systems";
 
@@ -40,45 +41,24 @@ const DeferredDottedSurface: React.FC = () => {
 };
 
 
-// Phone version of the dotted background: a CSS-only perspective dot floor that
-// flows toward the viewer plus a few floating dots. It's rendered in the server
-// HTML, needs no JavaScript, and animates only `transform`/`opacity`, which the
-// GPU handles as a single layer — so it looks like desktop without the lag.
-// Hidden from md (768px) up, where the real WebGL surface is used.
-const FLOATING_DOTS = [
-  { left: '8%', top: '18%', size: 3, delay: '0s', dur: '9s' },
-  { left: '22%', top: '62%', size: 2, delay: '-3s', dur: '11s' },
-  { left: '35%', top: '30%', size: 4, delay: '-6s', dur: '10s' },
-  { left: '48%', top: '75%', size: 2, delay: '-1s', dur: '12s' },
-  { left: '61%', top: '14%', size: 3, delay: '-7s', dur: '9.5s' },
-  { left: '72%', top: '48%', size: 2, delay: '-4s', dur: '10.5s' },
-  { left: '84%', top: '26%', size: 4, delay: '-2s', dur: '11.5s' },
-  { left: '91%', top: '68%', size: 3, delay: '-5s', dur: '8.5s' },
-  { left: '15%', top: '88%', size: 2, delay: '-8s', dur: '12.5s' },
-  { left: '56%', top: '42%', size: 2, delay: '-9s', dur: '10s' },
-];
+// Phone hero background: the "Gateway Flow" effect (dotted paths converging
+// to the centre with travelling particles). Phones only — desktop keeps the
+// WebGL dotted surface. Mounted after hydration so it never delays first paint.
+const MobileGatewayFlow: React.FC = () => {
+  const [show, setShow] = useState(false);
 
-const MobileDotsBackground: React.FC = () => (
-  <div className="mobile-dots md:hidden" aria-hidden="true">
-    <div className="mobile-dots__floor">
-      <div className="mobile-dots__plane" />
+  useEffect(() => {
+    if (window.innerWidth < 768) setShow(true);
+  }, []);
+
+  if (!show) return null;
+
+  return (
+    <div className="absolute inset-0 md:hidden pointer-events-none" aria-hidden="true">
+      <GatewayFlow className="h-full w-full" paths={36} />
     </div>
-    {FLOATING_DOTS.map((d, i) => (
-      <span
-        key={i}
-        className="mobile-dots__float"
-        style={{
-          left: d.left,
-          top: d.top,
-          width: d.size,
-          height: d.size,
-          animationDelay: d.delay,
-          animationDuration: d.dur,
-        }}
-      />
-    ))}
-  </div>
-);
+  );
+};
 
 const ParticleBackground: React.FC = () => {
   const [showParticles, setShowParticles] = useState(false);
@@ -149,7 +129,7 @@ const HomePage = () => {
     <>
       {/* Hero Section */}
       <section className="relative overflow-hidden pt-16 sm:pt-20">
-        <MobileDotsBackground />
+        <MobileGatewayFlow />
         <DeferredDottedSurface />
         <ParticleBackground />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 md:py-16">
