@@ -7,6 +7,7 @@ import {
   CarouselContent,
   CarouselItem,
 } from "@/components/ui/carousel";
+import { getOptimizedImageUrl, getImageSrcSet } from "@/utils/image-optimization";
 
 interface CarouselApi {
   canScrollPrev: () => boolean;
@@ -118,7 +119,9 @@ export default function GalleryHoverCarousel({
                             <img
                               width={400}
                               height={300}
-                              src={item.image}
+                              src={getOptimizedImageUrl(item.image, 800)}
+                              loading="lazy"
+                              decoding="async"
                               alt={item.title}
                               className="h-full w-full object-cover object-center"
                             />

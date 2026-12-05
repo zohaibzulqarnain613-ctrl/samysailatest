@@ -147,17 +147,31 @@ void main() {
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferData(gl.ARRAY_BUFFER, quad, gl.STATIC_DRAW);
 
+    // Ray-marching cost scales with pixel count. Render the background at a
+    // reduced internal resolution (CSS scales it up — it's a soft background,
+    // so it looks the same) and at 30fps on phones.
+    const isPhone = window.innerWidth < 768;
+    const renderScale = isPhone ? 0.5 : Math.min(window.devicePixelRatio || 1, 1.25);
+    const minFrameMs = isPhone ? 1000 / 30 : 0;
+
     const resize = () => {
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width  = canvas.clientWidth  * dpr;
-      canvas.height = canvas.clientHeight * dpr;
+      canvas.width  = Math.max(1, Math.round(canvas.clientWidth  * renderScale));
+      canvas.height = Math.max(1, Math.round(canvas.clientHeight * renderScale));
       gl.viewport(0, 0, canvas.width, canvas.height);
     };
     window.addEventListener("resize", resize);
     resize();
 
-    let rafId: number;
+    let rafId = 0;
+    let lastFrame = 0;
+    let onScreen = true;
     const render = (t: number) => {
+      rafId = 0;
+      if (minFrameMs && t - lastFrame < minFrameMs) {
+        rafId = requestAnimationFrame(render);
+        return;
+      }
+      lastFrame = t;
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.useProgram(program);
 
@@ -172,13 +186,31 @@ void main() {
       gl.uniform1f(speedLoc, speed);
 
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      rafId = requestAnimationFrame(render);
+      if (onScreen && !document.hidden) rafId = requestAnimationFrame(render);
     };
+
+    // Only animate while visible (tab in front and canvas on screen).
+    const sync = () => {
+      const shouldRun = onScreen && !document.hidden;
+      if (shouldRun && !rafId) rafId = requestAnimationFrame(render);
+      if (!shouldRun && rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+    const io = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      sync();
+    });
+    io.observe(canvas);
+    document.addEventListener("visibilitychange", sync);
     rafId = requestAnimationFrame(render);
 
     return () => {
       window.removeEventListener("resize", resize);
-      cancelAnimationFrame(rafId);
+      document.removeEventListener("visibilitychange", sync);
+      io.disconnect();
+      if (rafId) cancelAnimationFrame(rafId);
     };
   }, [planeHeight, epsilon, speed]);
 

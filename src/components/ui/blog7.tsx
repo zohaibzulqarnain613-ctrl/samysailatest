@@ -9,6 +9,7 @@ import {
   CardFooter,
   CardHeader,
 } from "@/components/ui/card";
+import { getOptimizedImageUrl, getImageSrcSet } from "@/utils/image-optimization";
 
 interface Post {
   id: string;
@@ -112,7 +113,9 @@ const Blog7 = ({
                   className="transition-opacity duration-200 fade-in hover:opacity-70"
                 >
                   <img
-                    src={post.image}
+                    src={getOptimizedImageUrl(post.image, 800)}
+                    srcSet={getImageSrcSet(post.image)}
+                    sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 400px"
                     alt={`${post.title} - ${post.label} guide by SamysAI`}
                     loading={index < 3 ? "eager" : "lazy"}
                     fetchPriority={index < 3 ? "high" : "auto"}

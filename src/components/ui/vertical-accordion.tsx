@@ -3,10 +3,10 @@ import { AnimatePresence, motion } from "framer-motion";
 import { FiBarChart, FiBell, FiDollarSign, FiPlay } from "react-icons/fi";
 import { IconType } from "react-icons";
 
-const discoverStrategize = 'https://images.pexels.com/photos/3183197/pexels-photo-3183197.jpeg?auto=compress&cs=tinysrgb&w=1280&h=853&dpr=1';
-const designDevelop = 'https://images.pexels.com/photos/1181263/pexels-photo-1181263.jpeg?auto=compress&cs=tinysrgb&w=1280&h=853&dpr=1';
-const integrateAutomate = 'https://images.pexels.com/photos/8867482/pexels-photo-8867482.jpeg?auto=compress&cs=tinysrgb&w=1280&h=853&dpr=1';
-const launchScale = 'https://images.pexels.com/photos/590022/pexels-photo-590022.jpeg?auto=compress&cs=tinysrgb&w=1280&h=853&dpr=1';
+const discoverStrategize = '/images/stock/pexels-3183197-1200.webp';
+const designDevelop = '/images/stock/pexels-1181263-1200.webp';
+const integrateAutomate = '/images/stock/pexels-8867482-1200.webp';
+const launchScale = '/images/stock/pexels-590022-1200.webp';
 
 function useWindowSize() {
   const [windowSize, setWindowSize] = useState<{ width: number; height: number }>(() => {

@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from '@tanstack/react-router';
 import { motion } from 'framer-motion';
 import { ExternalLink, MessageSquare, Mail, Globe, CheckCircle, ArrowLeft } from 'lucide-react';
+import { getOptimizedImageUrl, getImageSrcSet } from "@/utils/image-optimization";
 
 const CaseStudiesPage: React.FC = () => {
   const fadeIn = {
@@ -160,7 +161,11 @@ const CaseStudiesPage: React.FC = () => {
               {/* Image Container */}
               <div className="relative w-full h-full overflow-hidden rounded-3xl border border-white/20 shadow-2xl group-hover:border-white/30 transition-all duration-500">
                 <img
-                  src="https://images.pexels.com/photos/3184418/pexels-photo-3184418.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2"
+                  src={getOptimizedImageUrl("https://images.pexels.com/photos/3184418/pexels-photo-3184418.jpeg", 1200)}
+                  srcSet={getImageSrcSet("https://images.pexels.com/photos/3184418/pexels-photo-3184418.jpeg")}
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  loading="lazy"
+                  decoding="async"
                   alt="Business team collaboration and AI-powered success"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                 />

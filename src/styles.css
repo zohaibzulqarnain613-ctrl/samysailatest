@@ -332,6 +332,11 @@ body, #root {
   display: inline-block;
   margin: 0 0.1em;
   opacity: 0;
+  animation: word-appear 0.8s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word { animation: none; opacity: 1; }
 }
 
 @media (min-width: 640px) {

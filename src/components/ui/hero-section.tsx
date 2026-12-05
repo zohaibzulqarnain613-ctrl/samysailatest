@@ -20,13 +20,9 @@ export function Component() {
   const gradientRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    // Word entrance animation now runs in CSS (see .word in styles.css) with a
+    // per-word animation-delay, so the headline appears on first paint.
     const words = document.querySelectorAll<HTMLElement>(".word");
-    words.forEach((word) => {
-      const delay = parseInt(word.getAttribute("data-delay") || "0", 10);
-      setTimeout(() => {
-        word.style.animation = "word-appear 0.8s ease-out forwards";
-      }, delay);
-    });
 
     const gradient = gradientRef.current;
     function onMouseMove(e: MouseEvent) {
@@ -166,28 +162,28 @@ export function Component() {
           <h2
             className="text-[12px] sm:text-xs md:text-sm font-mono font-light uppercase tracking-[0.15em] sm:tracking-[0.2em] opacity-80 text-blue-300 px-2"
           >
-            <span className="word" data-delay="0">
+            <span className="word" data-delay="0" style={{ animationDelay: "0ms" }}>
               SamysAI
             </span>
-            <span className="word" data-delay="200">
+            <span className="word" data-delay="200" style={{ animationDelay: "60ms" }}>
               |
             </span>
-            <span className="word" data-delay="400">
+            <span className="word" data-delay="400" style={{ animationDelay: "120ms" }}>
               AI
             </span>
-            <span className="word" data-delay="600">
+            <span className="word" data-delay="600" style={{ animationDelay: "180ms" }}>
               Systems,
             </span>
-            <span className="word" data-delay="800">
+            <span className="word" data-delay="800" style={{ animationDelay: "240ms" }}>
               Digital
             </span>
-            <span className="word" data-delay="1000">
+            <span className="word" data-delay="1000" style={{ animationDelay: "300ms" }}>
               Products,
             </span>
-            <span className="word" data-delay="1200">
+            <span className="word" data-delay="1200" style={{ animationDelay: "360ms" }}>
               Growth
             </span>
-            <span className="word" data-delay="1400">
+            <span className="word" data-delay="1400" style={{ animationDelay: "420ms" }}>
               Infrastructure
             </span>
           </h2>
@@ -198,10 +194,10 @@ export function Component() {
 
         <div className="text-center max-w-5xl mx-auto w-full px-4 my-8 md:my-0">
           <div className="mb-4 sm:mb-6 md:mb-8 text-sm sm:text-base md:text-lg lg:text-xl leading-relaxed text-gray-300 max-w-4xl mx-auto space-y-4 sm:space-y-6 md:space-y-8">
-            <p className="word" data-delay="1600">
+            <p className="word" data-delay="1600" style={{ animationDelay: "480ms" }}>
               SamysAI builds intelligent systems and digital products that help businesses operate, communicate, and grow more effectively.
             </p>
-            <p className="word" data-delay="2000">
+            <p className="word" data-delay="2000" style={{ animationDelay: "600ms" }}>
               We combine AI and automation, digital development, and growth infrastructure to build connected systems across communication, operations, and growth.
             </p>
           </div>
@@ -214,37 +210,37 @@ export function Component() {
           <h2
             className="text-[12px] sm:text-xs md:text-sm font-mono font-light uppercase tracking-[0.15em] sm:tracking-[0.2em] opacity-80 text-purple-300 px-2 mb-6 md:mb-8"
           >
-            <span className="word" data-delay="5200">
+            <span className="word" data-delay="5200" style={{ animationDelay: "1560ms" }}>
               Technology
             </span>
-            <span className="word" data-delay="5350">
+            <span className="word" data-delay="5350" style={{ animationDelay: "1605ms" }}>
               built
             </span>
-            <span className="word" data-delay="5500">
+            <span className="word" data-delay="5500" style={{ animationDelay: "1650ms" }}>
               around
             </span>
-            <span className="word" data-delay="5650">
+            <span className="word" data-delay="5650" style={{ animationDelay: "1695ms" }}>
               real
             </span>
-            <span className="word" data-delay="5800">
+            <span className="word" data-delay="5800" style={{ animationDelay: "1740ms" }}>
               business
             </span>
-            <span className="word" data-delay="5950">
+            <span className="word" data-delay="5950" style={{ animationDelay: "1785ms" }}>
               problems,
             </span>
-            <span className="word" data-delay="6100">
+            <span className="word" data-delay="6100" style={{ animationDelay: "1830ms" }}>
               designed
             </span>
-            <span className="word" data-delay="6250">
+            <span className="word" data-delay="6250" style={{ animationDelay: "1875ms" }}>
               to
             </span>
-            <span className="word" data-delay="6400">
+            <span className="word" data-delay="6400" style={{ animationDelay: "1920ms" }}>
               run
             </span>
-            <span className="word" data-delay="6550">
+            <span className="word" data-delay="6550" style={{ animationDelay: "1965ms" }}>
               every
             </span>
-            <span className="word" data-delay="6700">
+            <span className="word" data-delay="6700" style={{ animationDelay: "2010ms" }}>
               day.
             </span>
           </h2>

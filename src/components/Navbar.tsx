@@ -3,6 +3,7 @@ import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import { Link, useNavigate, useLocation } from '@tanstack/react-router';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import { scrollToSection } from '@/utils/scroll-to-section';
+import { whenPageIdle } from '@/lib/when-page-idle';
 
 // The animated mobile menu ships a large animation runtime. Loading it in its own
 // chunk keeps it out of the initial payload; the visuals are unchanged.
@@ -21,6 +22,14 @@ const Navbar: React.FC = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  // The animated mobile menu (GSAP) is set up once the page is idle, so its
+  // ~250ms of start-up work never competes with the first paint on phones.
+  const [mobileMenuReady, setMobileMenuReady] = useState(false);
+
+  useEffect(() => {
+    if (!isMobile || mobileMenuReady) return;
+    return whenPageIdle(() => setMobileMenuReady(true), { minDelay: 800 });
+  }, [isMobile, mobileMenuReady]);
 
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth < 1024);
@@ -208,15 +217,20 @@ const Navbar: React.FC = () => {
               desktop never needs that chunk. */}
           <div className="lg:hidden">
             {(() => {
+              // Looks identical to the real button; a tap loads the menu at once.
               const menuPlaceholder = (
-                <div className="flex items-center gap-2 p-2" aria-hidden="true">
+                <div
+                  className="flex items-center gap-2 p-2 cursor-pointer"
+                  aria-hidden="true"
+                  onPointerDown={() => setMobileMenuReady(true)}
+                >
                   <span className="h-5 flex items-center text-white text-sm font-bold uppercase tracking-widest">
                     Menu
                   </span>
                   <span className="w-4 h-4" />
                 </div>
               );
-              return isMobile ? (
+              return isMobile && mobileMenuReady ? (
                 <Suspense fallback={menuPlaceholder}>
                   <SterlingGateKineticNavigation />
                 </Suspense>

@@ -15,6 +15,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { lazyWithRetry } from "../lib/lazy-with-retry";
 import Navbar from "@/components/Navbar";
+import { whenPageIdle } from "@/lib/when-page-idle";
 
 const ChatBot = lazyWithRetry(() => import("@/components/ChatBot"));
 
@@ -175,8 +176,42 @@ function RootShell({ children }: { children: ReactNode }) {
 
 // ScrollToTop removed to allow TanStack Router's native scrollRestoration: true to manage position memory correctly.
 
+// Main pages whose code is fetched in the background once the current page is
+// idle, so tapping a menu link opens the page instantly.
+const PREFETCH_PATHS = [
+  "/",
+  "/about",
+  "/blog",
+  "/services/ai-phone-callers",
+  "/services/ai-chatbots",
+  "/services/web-development",
+  "/services/app-development",
+  "/services/cold-email-dashboard",
+  "/services/content-creation",
+  "/services/digital-marketing",
+] as const;
+
+function usePrefetchMainPages() {
+  const router = useRouter();
+  useEffect(() => {
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (conn?.saveData) return;
+    return whenPageIdle(
+      () => {
+        const current = window.location.pathname;
+        for (const to of PREFETCH_PATHS) {
+          if (to === current) continue;
+          router.preloadRoute({ to }).catch(() => {});
+        }
+      },
+      { minDelay: 2500, timeout: 4000 },
+    );
+  }, [router]);
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  usePrefetchMainPages();
 
   return (
     <QueryClientProvider client={queryClient}>

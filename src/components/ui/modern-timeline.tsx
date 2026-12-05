@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils"
 import { Card, CardContent } from "./card"
 import { Badge } from "./badge"
 import { CheckCircle, Clock, Circle } from "lucide-react"
+import { getOptimizedImageUrl, getImageSrcSet } from "@/utils/image-optimization";
 
 export interface TimelineItem {
   title: string
@@ -130,7 +131,7 @@ export function Timeline({ items, className }: TimelineProps) {
                       <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full overflow-hidden border-2 border-background shadow-lg relative z-10">
                         {item.image ? (
                           <img
-                            src={item.image}
+                            src={getOptimizedImageUrl(item.image, 480)}
                             alt={`${item.title} avatar`}
                             className="w-full h-full object-cover"
                             loading="lazy"

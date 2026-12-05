@@ -2,6 +2,7 @@ import { ArrowLeft, CheckCircle } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
 import Footer from '@/components/Footer';
 import { Badge } from '@/components/ui/badge';
+import { getOptimizedImageUrl, getImageSrcSet } from "@/utils/image-optimization";
 
 const WebDevelopmentBlogPost = () => {
   return (
@@ -89,9 +90,15 @@ const WebDevelopmentBlogPost = () => {
           </header>
 
           <img
-            src="https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?w=1200&h=600&fit=crop&auto=format&q=80"
+            src={getOptimizedImageUrl("https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?w=1200&h=600&fit=crop&auto=format&q=80", 1200)}
+            srcSet={getImageSrcSet("https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?w=1200&h=600&fit=crop&auto=format&q=80")}
+            sizes="(max-width: 896px) 100vw, 896px"
+            width={1200}
+            height={600}
             alt="Modern Web Development Technology Workspace"
-            loading="lazy"
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
             className="w-full aspect-[2/1] object-cover rounded-2xl mb-12 border border-white/5 shadow-2xl"
           />
 
