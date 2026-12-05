@@ -217,6 +217,74 @@ body, #root {
   animation: hero-rise 0.8s ease-out both;
 }
 
+/* ---- Phone hero background: CSS-only dotted floor + floating dots ---- */
+.mobile-dots {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.mobile-dots__floor {
+  position: absolute;
+  inset: 0;
+  perspective: 900px;
+  perspective-origin: 50% 20%;
+  /* fade the floor in from the horizon and out at the bottom */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 25%, #000 70%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 25%, #000 70%, transparent 100%);
+}
+
+.mobile-dots__plane {
+  position: absolute;
+  left: -40%;
+  right: -40%;
+  top: 8%;
+  height: 130%;
+  transform-origin: 50% 0%;
+  background-image: radial-gradient(circle, rgba(96, 165, 250, 0.9) 1.6px, transparent 2.2px);
+  background-size: 24px 24px;
+  transform: rotateX(50deg) translate3d(0, 0, 0);
+  animation: mobile-dots-flow 4s linear infinite;
+  will-change: transform;
+  opacity: 0.55;
+}
+
+/* Moves exactly one grid cell, so the loop is seamless. */
+@keyframes mobile-dots-flow {
+  from { transform: rotateX(50deg) translate3d(0, 0, 0); }
+  to { transform: rotateX(50deg) translate3d(0, 24px, 0); }
+}
+
+.mobile-dots__float {
+  position: absolute;
+  border-radius: 9999px;
+  background: rgb(147, 197, 253);
+  box-shadow: 0 0 6px rgba(96, 165, 250, 0.9);
+  opacity: 0;
+  animation-name: mobile-dot-drift;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes mobile-dot-drift {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  20% { opacity: 0.9; }
+  50% { transform: translate3d(8px, -26px, 0); opacity: 0.6; }
+  80% { opacity: 0.9; }
+  100% { transform: translate3d(-4px, -52px, 0); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-dots__plane,
+  .mobile-dots__float {
+    animation: none;
+  }
+  .mobile-dots__float { opacity: 0.6; }
+}
+
 /* Phones: keep the decorative glows, but don't pulse them. Animating large
    blurred / blended layers is one of the most expensive things for a mobile
    GPU and a common cause of scroll stutter. Desktop is unchanged. */
