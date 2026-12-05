@@ -108,7 +108,9 @@ const Navbar: React.FC = () => {
   return (
     <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
       isScrolled
-        ? 'bg-gray-900/80 backdrop-blur-xl shadow-2xl border-b border-white/10'
+        // Phones: near-solid bar (no live blur of the page scrolling under it,
+        // which is expensive for mobile GPUs). Desktop keeps the frosted glass.
+        ? 'bg-gray-900/95 lg:bg-gray-900/80 lg:backdrop-blur-xl shadow-2xl border-b border-white/10'
         : 'bg-transparent border-b border-transparent'
     }`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6">

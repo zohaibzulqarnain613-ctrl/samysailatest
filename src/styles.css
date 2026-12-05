@@ -217,6 +217,15 @@ body, #root {
   animation: hero-rise 0.8s ease-out both;
 }
 
+/* Phones: keep the decorative glows, but don't pulse them. Animating large
+   blurred / blended layers is one of the most expensive things for a mobile
+   GPU and a common cause of scroll stutter. Desktop is unchanged. */
+@media (max-width: 767px) {
+  .animate-pulse[class*="blur-"] {
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-slide-in,
   .hero-rise,
