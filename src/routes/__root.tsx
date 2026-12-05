@@ -78,6 +78,13 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  // Pages are public and identical for every visitor, so let Vercel's edge CDN
+  // cache the server-rendered HTML (browsers still revalidate every visit).
+  // A new deployment automatically purges this cache.
+  headers: () => ({
+    "Cache-Control": "public, max-age=0, must-revalidate",
+    "Vercel-CDN-Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+  }),
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -109,28 +116,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "AI phone callers, chatbots, outreach automations and custom software that scale your business.",
       },
     ],
+    // Third-party origins are only DNS-prefetched (not preconnected): they are
+    // used below the fold or after load, so early connections would just
+    // compete with the page's own critical files on mobile networks.
     links: [
       {
-        rel: "preconnect",
-        href: "https://prod.spline.design",
-        crossOrigin: "anonymous",
-      },
-      {
         rel: "dns-prefetch",
         href: "https://prod.spline.design",
-      },
-
-      {
-        rel: "preconnect",
-        href: "https://images.unsplash.com",
       },
       {
         rel: "dns-prefetch",
         href: "https://images.unsplash.com",
-      },
-      {
-        rel: "preconnect",
-        href: "https://images.pexels.com",
       },
       {
         rel: "dns-prefetch",

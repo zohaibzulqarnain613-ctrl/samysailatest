@@ -19,20 +19,14 @@ export const Route = createFileRoute("/")({
           "AI phone callers, chatbots, cold email and custom builds that automate your growth.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "https://samysailatest.lovable.app/samysai-social-card.jpg" },
+      { property: "og:image", content: "https://www.samysai.com/samysai-social-card.jpg" },
       { property: "og:image:alt", content: "SamysAI — AI Automation That Scales Your Business" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: "https://samysailatest.lovable.app/samysai-social-card.jpg" },
+      { name: "twitter:image", content: "https://www.samysai.com/samysai-social-card.jpg" },
       { name: "twitter:image:alt", content: "SamysAI — AI Automation That Scales Your Business" },
     ],
-    links: [
-      {
-        rel: "preload",
-        href: "https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode",
-        as: "fetch",
-        crossOrigin: "anonymous",
-      },
-    ],
+    // The 3D scene file is no longer preloaded: it is fetched after the page
+    // has loaded (see SplineScene) so it doesn't compete with first paint.
   }),
 
   component: HomePage,

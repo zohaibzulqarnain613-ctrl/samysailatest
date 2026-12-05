@@ -18,7 +18,6 @@ const Navbar: React.FC = () => {
   const location = useLocation();
   const [isServicesOpen, setIsServicesOpen] = useState(false);
   const [isMobileServicesOpen, setIsMobileServicesOpen] = useState(false);
-  const [isLoaded, setIsLoaded] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
@@ -46,9 +45,6 @@ const Navbar: React.FC = () => {
   };
 
   useEffect(() => {
-    // Trigger load animation
-    const timer = setTimeout(() => setIsLoaded(true), 100);
-
     // Handle scroll effect
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 50);
@@ -56,7 +52,6 @@ const Navbar: React.FC = () => {
 
     window.addEventListener('scroll', handleScroll);
     return () => {
-      clearTimeout(timer);
       window.removeEventListener('scroll', handleScroll);
     };
   }, []);
@@ -112,9 +107,7 @@ const Navbar: React.FC = () => {
           {/* Left side - Logo */}
           <Link
             to="/"
-            className={`flex items-center space-x-2 sm:space-x-3 transition-all duration-700 ease-out ${
-              isLoaded ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-8'
-            }`}
+            className="flex items-center space-x-2 sm:space-x-3 hero-slide-in"
           >
             <div className="relative">
               <div className="absolute inset-0 bg-blue-500/30 rounded-full blur-xl animate-pulse"></div>

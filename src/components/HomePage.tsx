@@ -1,11 +1,13 @@
 import React, { Suspense, useEffect, useState } from 'react';
-import { WordPullUp } from '@/components/ui/word-pull-up';
 import { Tag } from '@/components/ui/vapour-text-effect';
 import ResponsiveVaporizeText from '@/components/ResponsiveVaporizeText';
-import TypewriterEffect from '@/components/TypewriterEffect';
 import { MarqueeAnimation } from '@/components/ui/marquee-effect';
 import SplineScene from '@/components/SplineScene';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
+import { cn } from '@/lib/utils';
+import { whenPageIdle } from '@/lib/when-page-idle';
+
+const HERO_TITLE = "Scale Your Business with AI-Powered Systems";
 
 const ServicesSection = lazyWithRetry(() => import('@/components/ServicesSection'));
 const HowItWorksSection = lazyWithRetry(() => import('@/components/HowItWorksSection'));
@@ -21,21 +23,7 @@ const LandingAccordionItem = lazyWithRetry(() => import('./ui/interactive-image-
 const DeferredDottedSurface: React.FC = () => {
   const [ready, setReady] = useState(false);
 
-  useEffect(() => {
-    let cancelled = false;
-    const start = () => !cancelled && setReady(true);
-    const raf = requestAnimationFrame(() => {
-      if ('requestIdleCallback' in window) {
-        window.requestIdleCallback(start, { timeout: 1200 });
-      } else {
-        setTimeout(start, 300);
-      }
-    });
-    return () => {
-      cancelled = true;
-      cancelAnimationFrame(raf);
-    };
-  }, []);
+  useEffect(() => whenPageIdle(() => setReady(true), { minDelay: 1500 }), []);
 
   if (!ready) return null;
 
@@ -123,23 +111,23 @@ const HomePage = () => {
             {/* Left Column - Content */}
             <div className="flex-1 flex flex-col justify-center text-left space-y-4 sm:space-y-6 w-full">
               {/* Main Title */}
-              <WordPullUp
-                words="Scale Your Business with AI-Powered Systems"
-                className="text-4xl sm:text-5xl md:text-6xl lg:text-8xl font-bold bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent drop-shadow-2xl text-left tracking-tighter"
-                wrapperFramerProps={{
-                  hidden: { opacity: 0 },
-                  show: {
-                    opacity: 1,
-                    transition: {
-                      staggerChildren: 0.3,
-                    },
-                  },
-                }}
-                framerProps={{
-                  hidden: { y: 30, opacity: 0 },
-                  show: { y: 0, opacity: 1, transition: { duration: 0.8 } },
-                }}
-              />
+              {/* Word pull-up done in CSS so the headline paints immediately (no JS wait). */}
+              <h1
+                className={cn(
+                  "font-display text-center text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-bold leading-tight sm:leading-snug md:leading-tight tracking-tighter drop-shadow-sm flex flex-wrap justify-center",
+                  "text-4xl sm:text-5xl md:text-6xl lg:text-8xl font-bold bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent drop-shadow-2xl text-left tracking-tighter",
+                )}
+              >
+                {HERO_TITLE.split(" ").map((word, i) => (
+                  <span
+                    key={i}
+                    className="hero-pull-up mr-[0.25em]"
+                    style={{ animationDelay: `${i * 0.12}s` }}
+                  >
+                    {word}
+                  </span>
+                ))}
+              </h1>
 
               {/* Animated Subtitle */}
               <div className="w-full min-h-[64px] sm:min-h-[80px] md:min-h-[96px] flex items-center justify-start">
@@ -162,13 +150,12 @@ const HomePage = () => {
               </div>
 
               {/* Description */}
-              <div className="text-sm sm:text-base md:text-lg lg:text-xl text-gray-300 leading-relaxed max-w-2xl">
-                <TypewriterEffect
-                  text="We design and build AI-powered systems, digital products, and growth infrastructure from intelligent phone agents and chatbots to websites, applications, and automated sales systems."
-                  speed={50}
-                  showCursor={false}
-                />
-              </div>
+              {/* Full text is in the HTML from the first paint (fast LCP + visible to search engines). */}
+              <p
+                className="hero-rise text-sm sm:text-base md:text-lg lg:text-xl text-gray-300 leading-relaxed max-w-2xl"
+              >
+                We design and build AI-powered systems, digital products, and growth infrastructure from intelligent phone agents and chatbots to websites, applications, and automated sales systems.
+              </p>
 
               <div className="pt-2 sm:pt-4 flex flex-col sm:flex-row gap-3 sm:gap-4 w-full sm:w-auto">
                 <a
