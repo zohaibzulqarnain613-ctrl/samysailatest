@@ -117,7 +117,9 @@ export default function VaporizeTextCycle({
   // Calculate device pixel ratio
   const globalDpr = useMemo(() => {
     if (typeof window !== "undefined") {
-      return Math.min(window.devicePixelRatio, 2) || 1;
+      // Phones: cap at 1.5x — ~45% fewer particles to animate, still crisp.
+      const cap = window.innerWidth < 768 ? 1.5 : 2;
+      return Math.min(window.devicePixelRatio, cap) || 1;
     }
     return 1;
   }, []);
@@ -196,8 +198,17 @@ export default function VaporizeTextCycle({
 
     let lastTime = performance.now();
     let frameId: number;
+    // In "static"/"waiting" nothing moves: draw the frame once and skip the
+    // per-frame clear + redraw (this idle redraw was most of the CPU cost).
+    let stillDrawnFor: Particle[] | null = null;
+    // Phones: 30fps is visually the same for this effect and halves the work.
+    const minFrameMs = window.innerWidth < 768 ? 1000 / 30 : 0;
 
     const animate = (currentTime: number) => {
+      if (minFrameMs && currentTime - lastTime < minFrameMs) {
+        frameId = requestAnimationFrame(animate);
+        return;
+      }
       const deltaTime = (currentTime - lastTime) / 1000;
       lastTime = currentTime;
 
@@ -209,6 +220,12 @@ export default function VaporizeTextCycle({
         return;
       }
 
+      const isStill = animationState === "static" || animationState === "waiting";
+      if (isStill && stillDrawnFor === particlesRef.current) {
+        frameId = requestAnimationFrame(animate);
+        return;
+      }
+
       // Clear canvas only if we're going to draw
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -216,6 +233,7 @@ export default function VaporizeTextCycle({
       switch (animationState) {
         case "static": {
           memoizedRenderParticles(ctx, particlesRef.current);
+          stillDrawnFor = particlesRef.current;
           break;
         }
         case "vaporizing": {
@@ -247,17 +265,13 @@ export default function VaporizeTextCycle({
           fadeOpacityRef.current += deltaTime * 1000 / animationDurations.FADE_IN_DURATION;
 
           // Use particles for fade-in
-          ctx.save();
-          ctx.scale(globalDpr, globalDpr);
-          particlesRef.current.forEach(particle => {
-            particle.x = particle.originalX;
-            particle.y = particle.originalY;
-            const opacity = Math.min(fadeOpacityRef.current, 1) * particle.originalAlpha;
-            const color = particle.color.replace(/[\d.]+\)$/, `${opacity})`);
-            ctx.fillStyle = color;
-            ctx.fillRect(particle.x / globalDpr, particle.y / globalDpr, 1, 1);
-          });
-          ctx.restore();
+          const fade = Math.min(fadeOpacityRef.current, 1);
+          const particles = particlesRef.current;
+          for (let i = 0; i < particles.length; i++) {
+            particles[i].x = particles[i].originalX;
+            particles[i].y = particles[i].originalY;
+          }
+          renderParticles(ctx, particles, globalDpr, (p) => fade * p.originalAlpha);
 
           if (fadeOpacityRef.current >= 1) {
             setAnimationState("waiting");
@@ -271,6 +285,7 @@ export default function VaporizeTextCycle({
         }
         case "waiting": {
           memoizedRenderParticles(ctx, particlesRef.current);
+          stillDrawnFor = particlesRef.current;
           break;
         }
       }
@@ -723,17 +738,42 @@ const updateParticles = (
   return allParticlesVaporized;
 };
 
-const renderParticles = (ctx: CanvasRenderingContext2D, particles: Particle[], globalDpr: number) => {
+// Opaque "rgb(r, g, b)" version of a particle's "rgba(r, g, b, a)" colour,
+// cached per colour string so the hot render loop never runs a regex.
+const solidColorCache = new Map<string, string>();
+const solidColor = (rgba: string) => {
+  let solid = solidColorCache.get(rgba);
+  if (!solid) {
+    solid = rgba.replace(/^rgba\(([^,]+),([^,]+),([^,]+),[^)]+\)$/, "rgb($1,$2,$3)");
+    solidColorCache.set(rgba, solid);
+  }
+  return solid;
+};
+
+// Draws particles using globalAlpha for opacity (instead of building a new
+// colour string per particle per frame) — same pixels, far less CPU.
+const renderParticles = (
+  ctx: CanvasRenderingContext2D,
+  particles: Particle[],
+  globalDpr: number,
+  opacityOf: (p: Particle) => number = (p) => p.opacity,
+) => {
   ctx.save();
   ctx.scale(globalDpr, globalDpr);
 
-  particles.forEach(particle => {
-    if (particle.opacity > 0) {
-      const color = particle.color.replace(/[\d.]+\)$/, `${particle.opacity})`);
-      ctx.fillStyle = color;
-      ctx.fillRect(particle.x / globalDpr, particle.y / globalDpr, 1, 1);
+  let lastFill = "";
+  for (let i = 0; i < particles.length; i++) {
+    const particle = particles[i];
+    const opacity = opacityOf(particle);
+    if (opacity <= 0) continue;
+    const fill = solidColor(particle.color);
+    if (fill !== lastFill) {
+      ctx.fillStyle = fill;
+      lastFill = fill;
     }
-  });
+    ctx.globalAlpha = opacity;
+    ctx.fillRect(particle.x / globalDpr, particle.y / globalDpr, 1, 1);
+  }
 
   ctx.restore();
 };

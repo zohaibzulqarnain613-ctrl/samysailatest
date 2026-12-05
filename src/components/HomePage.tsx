@@ -19,11 +19,16 @@ const DottedSurface = lazyWithRetry(() => import('@/components/ui/dotted-surface
 const LandingAccordionItem = lazyWithRetry(() => import('./ui/interactive-image-accordion').then(module => ({ default: module.LandingAccordionItem })));
 
 // Mounts the WebGL dotted surface only after the hero has painted, so the
-// heavy 3D runtime never blocks first paint. Visually identical once loaded.
+// heavy 3D runtime never blocks first paint. Desktop/tablet only: on phones the
+// continuous WebGL rendering was the largest remaining source of scroll lag.
 const DeferredDottedSurface: React.FC = () => {
   const [ready, setReady] = useState(false);
 
-  useEffect(() => whenPageIdle(() => setReady(true), { minDelay: 1500 }), []);
+  useEffect(() => {
+    if (window.innerWidth < 768) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    return whenPageIdle(() => setReady(true), { minDelay: 1500 });
+  }, []);
 
   if (!ready) return null;
 

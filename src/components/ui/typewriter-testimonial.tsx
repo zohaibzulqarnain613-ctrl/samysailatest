@@ -107,6 +107,10 @@ export const Component: React.FC<ComponentProps> = ({ testimonials }) => {
           <motion.img
             src={testimonial.image}
             alt={`Testimonial ${index}`}
+            loading="lazy"
+            decoding="async"
+            width={64}
+            height={64}
             className="w-16 h-16 rounded-full border-4 hover:animate-pulse border-gray-300"
             animate={{ 
               borderColor: (hoveredIndex === index || hasBeenHovered[index]) ? '#ACA0FB' : '#E5E7EB'

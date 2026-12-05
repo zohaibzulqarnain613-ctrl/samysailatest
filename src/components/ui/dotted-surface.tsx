@@ -143,12 +143,20 @@ export function DottedSurface({ className, ...props }: DottedSurfaceProps) {
 			rafRef.id = 0;
 		};
 
-		// Pause animation when tab is not visible
-		const handleVisibility = () => {
-			if (document.hidden) stop();
-			else start();
+		// Only animate while the tab is visible AND the surface is on screen
+		// (it used to keep rendering while the visitor scrolled the rest of the page).
+		let onScreen = true;
+		const sync = () => {
+			if (!document.hidden && onScreen) start();
+			else stop();
 		};
+		const handleVisibility = () => sync();
 		document.addEventListener('visibilitychange', handleVisibility);
+		const io = new IntersectionObserver(([entry]) => {
+			onScreen = entry.isIntersecting;
+			sync();
+		});
+		io.observe(container);
 
 		// Handle resize of the container
 		const handleResize = () => {
@@ -180,6 +188,7 @@ export function DottedSurface({ className, ...props }: DottedSurfaceProps) {
 		return () => {
 			window.removeEventListener('resize', handleResize);
 			ro.disconnect();
+			io.disconnect();
 			document.removeEventListener('visibilitychange', handleVisibility);
 
 			stop();

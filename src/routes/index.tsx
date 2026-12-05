@@ -25,8 +25,11 @@ export const Route = createFileRoute("/")({
       { name: "twitter:image", content: "https://www.samysai.com/samysai-social-card.jpg" },
       { name: "twitter:image:alt", content: "SamysAI — AI Automation That Scales Your Business" },
     ],
-    // The 3D scene file is no longer preloaded: it is fetched after the page
-    // has loaded (see SplineScene) so it doesn't compete with first paint.
+    // The robot still image is the largest element on phones (LCP): start
+    // downloading it together with the CSS. The interactive 3D scene file is
+    // no longer preloaded — it's fetched after load on desktop only.
+    // (React already emits <link rel="preload" fetchpriority="high"> for the
+    // robot <img fetchPriority="high"> in SplineScene, so no manual link here.)
   }),
 
   component: HomePage,
