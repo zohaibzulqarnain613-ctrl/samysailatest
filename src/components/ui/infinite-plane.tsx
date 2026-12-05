@@ -1,6 +1,7 @@
 "use client";
 
 import React, { FC, useRef, useEffect, useState } from "react";
+import { whenPageIdle } from "@/lib/when-page-idle";
 
 export interface InfinitePlaneBgProps {
   /** Height of the infinite plane in world units */
@@ -92,8 +93,14 @@ const InfinitePlaneBg: FC<InfinitePlaneBgProps> = ({
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [error, setError] = useState<string | null>(null);
+  // Start the shader only once the page has loaded and gone idle, so it never
+  // competes with the headline's first paint; it then fades in.
+  const [started, setStarted] = useState(false);
+
+  useEffect(() => whenPageIdle(() => setStarted(true), { minDelay: 600 }), []);
 
   useEffect(() => {
+    if (!started) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
 
@@ -151,7 +158,7 @@ void main() {
     // reduced internal resolution (CSS scales it up — it's a soft background,
     // so it looks the same) and at 30fps on phones.
     const isPhone = window.innerWidth < 768;
-    const renderScale = isPhone ? 0.5 : Math.min(window.devicePixelRatio || 1, 1.25);
+    const renderScale = isPhone ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
     const minFrameMs = isPhone ? 1000 / 30 : 0;
 
     const resize = () => {
@@ -212,7 +219,7 @@ void main() {
       io.disconnect();
       if (rafId) cancelAnimationFrame(rafId);
     };
-  }, [planeHeight, epsilon, speed]);
+  }, [planeHeight, epsilon, speed, started]);
 
   return (
     <div
@@ -220,7 +227,10 @@ void main() {
       aria-label={ariaLabel}
       className={`relative w-full h-full overflow-hidden ${className}`}
     >
-      <canvas ref={canvasRef} className="block w-full h-full" />
+      <canvas
+        ref={canvasRef}
+        className={`block w-full h-full transition-opacity duration-700 ${started ? "opacity-100" : "opacity-0"}`}
+      />
       {error && (
         <div className="absolute inset-0 bg-black/80 flex items-center justify-center text-white font-mono text-sm p-4">
           {error}

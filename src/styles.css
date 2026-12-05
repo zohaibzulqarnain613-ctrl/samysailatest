@@ -291,18 +291,17 @@ body, #root {
 }
 
 @keyframes word-appear {
+  /* Blur + rise entrance. Text stays visible (no opacity: 0) so it counts as
+     painted immediately — the visual effect is the same blur-in. */
   0% {
-    opacity: 0;
     transform: translateY(30px) scale(0.8);
     filter: blur(10px);
   }
   50% {
-    opacity: 0.8;
     transform: translateY(10px) scale(0.95);
     filter: blur(2px);
   }
   100% {
-    opacity: 1;
     transform: translateY(0) scale(1);
     filter: blur(0);
   }
@@ -331,12 +330,11 @@ body, #root {
 .word {
   display: inline-block;
   margin: 0 0.1em;
-  opacity: 0;
-  animation: word-appear 0.8s ease-out forwards;
+  animation: word-appear 0.8s ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .word { animation: none; opacity: 1; }
+  .word { animation: none; }
 }
 
 @media (min-width: 640px) {

@@ -12,6 +12,14 @@ const CaseStudiesPage: React.FC = () => {
     transition: { duration: 0.6 }
   };
 
+  // Hero (above the fold): slide-in only, never invisible, so the headline and
+  // intro text count as shown from the first paint (fast LCP on phones).
+  const heroIn = {
+    initial: { y: 20 },
+    animate: { y: 0 },
+    transition: { duration: 0.6 }
+  };
+
   const caseStudies = [
     {
       icon: <MessageSquare className="w-8 h-8" />,
@@ -99,14 +107,14 @@ const CaseStudiesPage: React.FC = () => {
 
         <div className="relative z-10 max-w-3xl mx-auto px-6 text-center">
           <motion.h1
-            {...fadeIn}
+            {...heroIn}
             className="text-5xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-blue-300 via-purple-300 to-pink-300 bg-clip-text text-transparent"
           >
             Real Results. Real Transformation. Powered by SamysAI.
           </motion.h1>
 
           <motion.p
-            {...fadeIn}
+            {...heroIn}
             transition={{ delay: 0.2, duration: 0.6 }}
             className="text-xl text-gray-300 mb-10 leading-relaxed"
           >
@@ -114,7 +122,7 @@ const CaseStudiesPage: React.FC = () => {
           </motion.p>
 
           <motion.a
-            {...fadeIn}
+            {...heroIn}
             transition={{ delay: 0.4, duration: 0.6 }}
             href="https://calendly.com/mianshamaz666/clients"
             target="_blank"
