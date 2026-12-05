@@ -1,13 +1,10 @@
 import React, { Suspense, lazy, useState, useEffect, useRef } from 'react';
 
-const splineModule = () => import('@splinetool/react-spline');
-const Spline = lazy(splineModule);
+import { whenPageIdle } from '@/lib/when-page-idle';
 
-if (typeof window !== 'undefined') {
-  // Start fetching the viewer + runtime right away so the robot can paint ASAP.
-  splineModule();
-  import('@splinetool/runtime');
-}
+// The 3D runtime is large (JS + WASM). It is only fetched once the page has
+// loaded and the robot is near the viewport, so it never delays first paint.
+const Spline = lazy(() => import('@splinetool/react-spline'));
 
 interface SplineSceneProps {
   scene: string;
@@ -41,8 +38,34 @@ const SplineScene: React.FC<SplineSceneProps> = ({ scene, className = '' }) => {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Hero is above the fold: mount immediately after hydration, no observer delay.
-    setShouldLoad(true);
+    const el = containerRef.current;
+    let stopIdle: (() => void) | undefined;
+    let observer: IntersectionObserver | undefined;
+
+    const start = () => {
+      stopIdle = whenPageIdle(() => setShouldLoad(true), { minDelay: 1200 });
+    };
+
+    if (el && 'IntersectionObserver' in window) {
+      // On phones the robot sits below the hero text; wait until it is close.
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            observer?.disconnect();
+            start();
+          }
+        },
+        { rootMargin: '200px' },
+      );
+      observer.observe(el);
+    } else {
+      start();
+    }
+
+    return () => {
+      observer?.disconnect();
+      stopIdle?.();
+    };
   }, []);
 
   const handleError = () => {
