@@ -9,15 +9,14 @@ import {
   useLocation,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode, Suspense, useState } from "react";
+import { useEffect, type ReactNode, Suspense } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { lazyWithRetry } from "../lib/lazy-with-retry";
 import Navbar from "@/components/Navbar";
 import { whenPageIdle } from "@/lib/when-page-idle";
 
-const ChatBot = lazyWithRetry(() => import("@/components/ChatBot"));
+import { ChatLauncherPlaceholder, loadChatWidget, warmUpChatWidget } from "@/components/ChatBot";
 
 function NotFoundComponent() {
   return (
@@ -134,11 +133,24 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "dns-prefetch",
         href: "https://images.pexels.com",
       },
-      // Chat widget host: resolve DNS early so the bubble appears quickly
-      // right after page load.
+      // Chat widget: connect to its servers and start downloading its files
+      // (365 KB) from the first moment, at LOW priority so the page's own
+      // files always go first. When the widget starts after page load its
+      // files are already here, so the chat bubble appears right away.
+      { rel: "preconnect", href: "https://cdn.convocore.ai" },
+      { rel: "preconnect", href: "https://na-cloudflare.vg-stuff.com", crossOrigin: "anonymous" },
+      { rel: "preconnect", href: "https://na-gcp-api.vg-stuff.com", crossOrigin: "anonymous" },
       {
-        rel: "dns-prefetch",
-        href: "https://cdn.convocore.ai",
+        rel: "preload",
+        href: "https://cdn.convocore.ai/vg_live_build/vg_bundle.js",
+        as: "script",
+        fetchPriority: "low",
+      },
+      {
+        rel: "preload",
+        href: "https://cdn.convocore.ai/vg_live_build/styles.css",
+        as: "style",
+        fetchPriority: "low",
       },
 
       {
@@ -226,6 +238,7 @@ function RootComponent() {
         </main>
         <Suspense fallback={null}>
           <DeferredChatBot />
+          <ChatLauncherPlaceholder />
         </Suspense>
       </div>
     </QueryClientProvider>
@@ -233,44 +246,31 @@ function RootComponent() {
 }
 
 function DeferredChatBot() {
-  const [shouldRender, setShouldRender] = useState(false);
-  
   useEffect(() => {
-    // The chat widget is a ~380 KB third-party bundle. It starts loading the
-    // moment the page itself has finished loading (window "load"), so it
-    // appears right away but never competes with the page's first paint.
-    // A first interaction (scroll / tap / key) starts it even sooner.
+    // 1) Connect to the widget's servers and fetch its files at low priority
+    //    straight away (they never block the page's own files).
+    warmUpChatWidget();
+    // 2) Start the widget the moment the page has loaded, or on the first
+    //    scroll / tap / key press if that comes sooner. Its files are already
+    //    cached by then, so the chat bubble appears almost instantly.
     const events = ['scroll', 'pointerdown', 'keydown', 'touchstart'] as const;
-    let done = false;
-    let idleId: number | undefined;
-    const load = () => {
-      if (done) return;
-      done = true;
+    const start = () => {
       cleanup();
-      if ('requestIdleCallback' in window) {
-        // Short timeout: show the bubble within ~0.5s of page load at most.
-        idleId = window.requestIdleCallback(() => setShouldRender(true), { timeout: 500 });
-      } else {
-        setShouldRender(true);
-      }
+      loadChatWidget();
     };
     const cleanup = () => {
-      window.removeEventListener('load', load);
-      events.forEach((e) => window.removeEventListener(e, load));
+      window.removeEventListener('load', start);
+      events.forEach((e) => window.removeEventListener(e, start));
     };
     if (document.readyState === 'complete') {
-      load();
+      start();
     } else {
-      window.addEventListener('load', load, { once: true });
-      events.forEach((e) => window.addEventListener(e, load, { once: true, passive: true }));
+      window.addEventListener('load', start, { once: true });
+      events.forEach((e) => window.addEventListener(e, start, { once: true, passive: true }));
     }
-    return () => {
-      cleanup();
-      if (idleId !== undefined && 'cancelIdleCallback' in window) window.cancelIdleCallback(idleId);
-    };
+    return cleanup;
   }, []);
 
-  if (!shouldRender) return null;
-  return <ChatBot />;
+  return null;
 }
 
