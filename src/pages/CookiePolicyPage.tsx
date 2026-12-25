@@ -1,42 +1,53 @@
 import React from 'react';
 import { Link } from '@tanstack/react-router';
-import { Cookie, Settings, Shield, ArrowLeft } from 'lucide-react';
+import { Cookie, ExternalLink, MessageCircle, Settings, Shield, ArrowLeft } from 'lucide-react';
 import { openCookieSettings } from '@/lib/cookie-consent';
 
 const CookiePolicyPage: React.FC = () => {
+  // Keep this in step with what the site really does (see
+  // src/lib/cookie-consent.ts and src/components/ChatBot.tsx).
   const sections = [
     {
       icon: Cookie,
       title: 'What Are Cookies',
       content: [
-        'Cookies are small text files stored on your device when you visit our site.',
-        'They help us understand how you use our services.'
+        'Cookies are small text files a website can store on your device.',
+        'Websites can also save information in your browser\'s local storage, which works in a similar way. This policy covers both.'
       ]
     },
     {
       icon: Settings,
-      title: 'How We Use Cookies',
+      title: 'What This Website Stores',
       content: [
-        'Keep your session active',
-        'Improve site performance and analytics',
-        'Personalize your experience',
-        'Remember your preferences'
+        'Our website does not set cookies of its own, and it does not use analytics, advertising or tracking tools.',
+        'Your cookie choice: we save whether you chose Accept or Reject in your browser, so we do not have to ask on every visit. We ask again after about 6 months.',
+        'Page loading: if part of a page fails to load, we may save a temporary marker so the page reloads only once. It is removed when you close the tab.'
+      ]
+    },
+    {
+      icon: MessageCircle,
+      title: 'Our Chat Assistant',
+      content: [
+        'The chat assistant is provided by Convocore. It is the only optional part of our website that saves information in your browser.',
+        'When it runs, it saves chat settings, such as its colour theme and when you last opened it, and your conversation if you use it. It also records your visit with Convocore.',
+        'If you choose Accept, the chat starts automatically when you visit.',
+        'If you choose Reject, or make no choice, the chat stays off and starts only if you open it yourself.'
       ]
     },
     {
       icon: Shield,
-      title: 'Managing Cookies',
+      title: 'Managing Your Choice',
       content: [
-        'You can control or disable cookies in your browser settings.',
-        'However, some parts of the website may not function properly without them.'
+        'You can change your choice at any time with the button below. Switching to Reject also removes what the chat has saved in your browser.',
+        'You can also delete stored data in your browser settings. We will then ask for your choice again.'
       ]
     },
     {
-      icon: Cookie,
-      title: 'Third-Party Cookies',
+      icon: ExternalLink,
+      title: 'Other Services',
       content: [
-        'Some cookies come from third-party analytics or marketing tools (like Google Analytics or Meta Pixel).',
-        'These are used only to enhance user experience and marketing accuracy.'
+        'Some 3D graphics, images and chat files load from Spline, Unsplash and Convocore, and the chat uses Google Fonts. Like any web request, this shares technical details such as your IP address with them.',
+        'Our booking links open Calendly, which is a separate website with its own cookies and cookie policy.'
       ]
     }
   ];
@@ -80,14 +91,14 @@ const CookiePolicyPage: React.FC = () => {
           <div className="flex items-center gap-4 text-sm text-gray-400">
             <span>SamysAI</span>
             <span>•</span>
-            <span>Last Updated: October 2025</span>
+            <span>Last Updated: December 2026</span>
           </div>
         </div>
 
         {/* Introduction */}
         <div className="mb-12">
           <p className="text-lg text-gray-300 leading-relaxed">
-            <span className="text-white font-medium">SamysAI</span> uses cookies to enhance your browsing experience and improve website performance. This policy explains what cookies are, how we use them, and how you can manage your cookie preferences. We value your privacy and want you to understand our practices regarding cookies and similar technologies.
+            <span className="text-white font-medium">SamysAI</span> keeps this simple: our website sets no cookies of its own and does not track you for analytics or advertising. This policy explains the little information that is saved in your browser, what our chat assistant does, and how to change your choice.
           </p>
         </div>
 
@@ -105,29 +116,15 @@ const CookiePolicyPage: React.FC = () => {
                     <h2 className="text-2xl font-semibold text-white mb-4 tracking-tight">
                       {index + 1}. {section.title}
                     </h2>
-                    {section.title === 'How We Use Cookies' ? (
-                      <div>
-                        <p className="text-gray-400 leading-relaxed mb-3">We use cookies to:</p>
-                        <ul className="space-y-3">
-                          {section.content.map((item, idx) => (
-                            <li key={idx} className="flex items-start gap-3 text-gray-400 leading-relaxed">
-                              <div className="flex-shrink-0 w-1.5 h-1.5 bg-blue-500 rounded-full mt-2"></div>
-                              <span>{item}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    ) : (
-                      <ul className="space-y-3">
-                        {section.content.map((item, idx) => (
-                          <li key={idx} className="flex items-start gap-3 text-gray-400 leading-relaxed">
-                            <div className="flex-shrink-0 w-1.5 h-1.5 bg-blue-500 rounded-full mt-2"></div>
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                    {section.title === 'Managing Cookies' && (
+                    <ul className="space-y-3">
+                      {section.content.map((item, idx) => (
+                        <li key={idx} className="flex items-start gap-3 text-gray-400 leading-relaxed">
+                          <div className="flex-shrink-0 w-1.5 h-1.5 bg-blue-500 rounded-full mt-2"></div>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    {section.title === 'Managing Your Choice' && (
                       <button
                         type="button"
                         onClick={openCookieSettings}
