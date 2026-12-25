@@ -57,7 +57,7 @@ const PrivacyPolicyPage: React.FC = () => {
       id: "third-party",
       icon: Server,
       title: "5. Third-Party Services",
-      content: "SamysAI may use third-party tools and service providers to operate parts of our website or services. These may include hosting (Vercel), our chat assistant (Convocore), scheduling (Calendly), CRM, and automation infrastructure providers. We only share information necessary for these providers to perform their functions."
+      content: "SamysAI may use third-party tools and service providers to operate parts of our website or services. These may include hosting (Vercel), our chat assistant (Convocore), contact form delivery (Web3Forms), scheduling (Calendly), CRM, and automation infrastructure providers. We only share information necessary for these providers to perform their functions."
     },
     {
       id: "security",

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Instagram, 
@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
+import { sendContactMessage } from '@/lib/contact-form';
 
 const fadeIn = {
   hidden: { opacity: 0, y: 20 },
@@ -30,6 +31,7 @@ const fadeIn = {
 const ContactFooter = () => {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const isSending = useRef(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     firstName: '',
@@ -43,14 +45,27 @@ const ContactFooter = () => {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (isSending.current) return;
+    isSending.current = true;
+    const botcheck = new FormData(e.currentTarget).has('botcheck');
     setIsLoading(true);
     setSubmitError(null);
-    setIsSubmitted(true);
-    setFormData({ firstName: '', lastName: '', email: '', message: '' });
-    setIsLoading(false);
-    toast.success("Message submitted successfully!");
+    try {
+      await sendContactMessage({ ...formData, botcheck });
+      setIsSubmitted(true);
+      setFormData({ firstName: '', lastName: '', email: '', message: '' });
+      toast.success("Message submitted successfully!");
+    } catch (error) {
+      console.error(error);
+      setSubmitError(
+        "Sorry, your message could not be sent. Please try again, or email us at support@samysai.ca."
+      );
+    } finally {
+      isSending.current = false;
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -176,6 +191,14 @@ const ContactFooter = () => {
                   onSubmit={handleSubmit}
                   className="mt-6 space-y-4"
                 >
+                  <input
+                    type="checkbox"
+                    name="botcheck"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    aria-hidden="true"
+                    style={{ display: 'none' }}
+                  />
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="space-y-2">
                       <label
@@ -249,6 +272,7 @@ const ContactFooter = () => {
                   </div>
                   {submitError && (
                     <motion.div
+                      role="alert"
                       initial={{ opacity: 0, y: -10 }}
                       animate={{ opacity: 1, y: 0 }}
                       className="p-3 rounded-3xl bg-red-500/20 border border-red-500/50 text-red-400 text-sm"
