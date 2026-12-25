@@ -3,7 +3,7 @@ import { Shield, Mail, Lock, Eye, FileText, User, ArrowLeft, Cookie, Server, Ext
 import { Link } from '@tanstack/react-router';
 
 const PrivacyPolicyPage: React.FC = () => {
-  const lastUpdated = "August 16, 2026";
+  const lastUpdated = "December 25, 2026";
   const contactEmail = "support@samysai.ca";
 
   const sections = [
@@ -22,7 +22,7 @@ const PrivacyPolicyPage: React.FC = () => {
         "Information you voluntarily provide: Name, contact details, business information, and messages submitted through our forms.",
         "Communication information: Details of your interactions with our team or automated systems.",
         "Website usage information: IP address, device type, browser information, and technical data about how you interact with our site.",
-        "Cookies and similar technologies: Data collected through standard tracking technologies to enhance your experience."
+        "Browser storage: Your cookie choice and, if you use our chat assistant or accept it, the data it saves in your browser (see section 4)."
       ]
     },
     {
@@ -43,13 +43,21 @@ const PrivacyPolicyPage: React.FC = () => {
       id: "cookies",
       icon: Cookie,
       title: "4. Cookies and Similar Technologies",
-      content: "Our website uses cookies and similar technologies for essential functionality, analytics, and performance. These help us remember your preferences and understand how you use our site. You can manage your cookie preferences through your browser settings."
+      content: (
+        <>
+          Our website sets no cookies of its own and does not use analytics or advertising trackers. We save your cookie choice in your browser. Our chat assistant, provided by Convocore, saves data in your browser and records your visit, but only if you choose Accept or open the chat yourself. You can change your choice at any time on our{' '}
+          <Link to="/cookie-policy" className="text-blue-400 underline underline-offset-4 hover:text-blue-300">
+            Cookie Policy
+          </Link>{' '}
+          page.
+        </>
+      )
     },
     {
       id: "third-party",
       icon: Server,
       title: "5. Third-Party Services",
-      content: "SamysAI may use third-party tools and service providers to operate parts of our website or services. These may include hosting, analytics, communication (such as Calendly for scheduling), CRM, and automation infrastructure providers. We only share information necessary for these providers to perform their functions."
+      content: "SamysAI may use third-party tools and service providers to operate parts of our website or services. These may include hosting (Vercel), our chat assistant (Convocore), scheduling (Calendly), CRM, and automation infrastructure providers. We only share information necessary for these providers to perform their functions."
     },
     {
       id: "security",
