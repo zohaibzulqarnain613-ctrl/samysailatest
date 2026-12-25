@@ -106,6 +106,10 @@ export function ChatLauncherPlaceholder() {
   if (state === 'gone') return null;
 
   return (
+    <>
+    {/* The real launcher slides up from below; keep it hidden until it has
+        landed on this one, otherwise two buttons show for ~0.6s. */}
+    <style>{'.vg-widget-controls-container{visibility:hidden!important}'}</style>
     <button
       type="button"
       aria-label="Open chat"
@@ -152,5 +156,6 @@ export function ChatLauncherPlaceholder() {
         />
       )}
     </button>
+    </>
   );
 }
