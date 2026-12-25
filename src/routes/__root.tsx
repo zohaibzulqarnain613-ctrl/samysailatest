@@ -16,6 +16,8 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import Navbar from "@/components/Navbar";
 import { whenPageIdle } from "@/lib/when-page-idle";
 
+import CookieConsent from "@/components/CookieConsent";
+import { getConsent, onConsentChange } from "@/lib/cookie-consent";
 import { ChatLauncherPlaceholder, loadChatWidget, warmUpChatWidget } from "@/components/ChatBot";
 
 function NotFoundComponent() {
@@ -244,6 +246,7 @@ function RootComponent() {
         <Suspense fallback={null}>
           <DeferredChatBot />
           <ChatLauncherPlaceholder />
+          <CookieConsent />
         </Suspense>
       </div>
     </QueryClientProvider>
@@ -255,9 +258,9 @@ function DeferredChatBot() {
     // 1) Connect to the widget's servers and fetch its files at low priority
     //    straight away (they never block the page's own files).
     warmUpChatWidget();
-    // 2) Start the widget the moment the page has loaded, or on the first
-    //    scroll / tap / key press if that comes sooner. Its files are already
-    //    cached by then, so the chat bubble appears almost instantly.
+    // 2) If cookies are accepted, start the widget the moment the page has
+    //    loaded, or on the first scroll / tap / key press if that comes sooner.
+    //    Without consent it starts only when the visitor taps the chat button.
     const events = ['scroll', 'pointerdown', 'keydown', 'touchstart'] as const;
     const start = () => {
       cleanup();
@@ -267,13 +270,21 @@ function DeferredChatBot() {
       window.removeEventListener('load', start);
       events.forEach((e) => window.removeEventListener(e, start));
     };
-    if (document.readyState === 'complete') {
-      start();
-    } else {
-      window.addEventListener('load', start, { once: true });
-      events.forEach((e) => window.addEventListener(e, start, { once: true, passive: true }));
-    }
-    return cleanup;
+    const startIfAccepted = () => {
+      if (getConsent() !== 'accepted') return;
+      if (document.readyState === 'complete') {
+        start();
+      } else {
+        window.addEventListener('load', start, { once: true });
+        events.forEach((e) => window.addEventListener(e, start, { once: true, passive: true }));
+      }
+    };
+    startIfAccepted();
+    const offConsent = onConsentChange(startIfAccepted);
+    return () => {
+      offConsent();
+      cleanup();
+    };
   }, []);
 
   return null;

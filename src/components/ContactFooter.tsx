@@ -363,9 +363,9 @@ const ContactFooter = () => {
               © {new Date().getFullYear()} SamysAI. All rights reserved.
             </p>
             <div className="flex space-x-6 text-xs text-gray-500">
-              <a href="#" className="hover:text-white transition-colors">Privacy</a>
-              <a href="#" className="hover:text-white transition-colors">Terms</a>
-              <a href="#" className="hover:text-white transition-colors">Cookies</a>
+              <Link to="/privacy-policy" className="hover:text-white transition-colors">Privacy</Link>
+              <Link to="/terms-of-service" className="hover:text-white transition-colors">Terms</Link>
+              <Link to="/cookie-policy" className="hover:text-white transition-colors">Cookies</Link>
             </div>
           </div>
         </div>

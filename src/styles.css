@@ -561,3 +561,16 @@ section {
   content-visibility: auto;
   contain-intrinsic-size: auto 500px;
 }
+
+/* Cookie popup: slides in; on phones the chat button waits until it closes. */
+@keyframes cookie-popup-in {
+  from { transform: translateY(24px); opacity: 0; }
+}
+.cookie-popup { animation: cookie-popup-in 0.3s ease-out; }
+@media (max-width: 639px) {
+  [data-cookie-popup] .chat-launcher-placeholder,
+  [data-cookie-popup] .vg-widget-controls-container { visibility: hidden !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cookie-popup { animation: none; }
+}

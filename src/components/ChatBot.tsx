@@ -41,9 +41,29 @@ export function warmUpChatWidget() {
   addLink('preload', STYLES_URL, { as: 'style', fetchpriority: 'low' });
 }
 
-/** Step 2 (right after the page has loaded): start the widget. */
+export function isChatWidgetLoaded() {
+  return document.getElementById('vg_bundle_script') !== null;
+}
+
+/** Removes what the widget has saved in this browser (used on "Reject"). */
+export function clearChatStorage() {
+  try {
+    for (const key of Object.keys(localStorage)) {
+      if (key === 'never_show_proactive' || key === 'theme_value' || key.includes(CHATBOT_ID)) {
+        localStorage.removeItem(key);
+      }
+    }
+  } catch {
+    // storage blocked: nothing was saved
+  }
+}
+
+/**
+ * Step 2: start the widget. Runs after page load once cookies are accepted, or
+ * when the visitor taps the chat button themselves.
+ */
 export function loadChatWidget() {
-  if (document.getElementById('vg_bundle_script')) return;
+  if (isChatWidgetLoaded()) return;
 
   // Overlay container the Convocore widget renders into.
   if (!document.getElementById('VG_OVERLAY_CONTAINER')) {
@@ -85,8 +105,12 @@ export function ChatLauncherPlaceholder() {
   stateRef.current = state;
 
   useEffect(() => {
-    const started = Date.now();
+    let started = 0;
     const timer = window.setInterval(() => {
+      // Until the widget is started (cookies accepted or button tapped) this
+      // button simply stays in place.
+      if (!isChatWidgetLoaded()) return;
+      started ||= Date.now();
       const container = document.querySelector<HTMLElement>('.vg-widget-controls-container');
       const real = container?.querySelector<HTMLButtonElement>('button');
       const ready = !!real && container!.style.opacity === '1';
@@ -113,6 +137,7 @@ export function ChatLauncherPlaceholder() {
     <button
       type="button"
       aria-label="Open chat"
+      className="chat-launcher-placeholder"
       onClick={() => {
         loadChatWidget();
         setState('waiting');

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from '@tanstack/react-router';
 import { Cookie, Settings, Shield, ArrowLeft } from 'lucide-react';
+import { openCookieSettings } from '@/lib/cookie-consent';
 
 const CookiePolicyPage: React.FC = () => {
   const sections = [
@@ -125,6 +126,15 @@ const CookiePolicyPage: React.FC = () => {
                           </li>
                         ))}
                       </ul>
+                    )}
+                    {section.title === 'Managing Cookies' && (
+                      <button
+                        type="button"
+                        onClick={openCookieSettings}
+                        className="mt-5 min-h-11 rounded-full border border-blue-500/50 bg-blue-600/20 px-5 text-sm font-semibold text-blue-400 transition-colors hover:bg-blue-600 hover:text-white"
+                      >
+                        Change my cookie choice
+                      </button>
                     )}
                   </div>
                 </div>
