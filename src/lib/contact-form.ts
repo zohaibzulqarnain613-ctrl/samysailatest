@@ -3,7 +3,7 @@ const TIMEOUT_MS = 15_000;
 
 // Web3Forms access keys are public by design: they only identify the inbox
 // that messages are delivered to, so this is safe to ship to the browser.
-const ACCESS_KEY: string = import.meta.env["VITE_WEB3FORMS_ACCESS_KEY"] ?? "";
+const ACCESS_KEY = "874082e5-9384-4217-842e-1b7c00f93858";
 
 export interface ContactMessage {
   firstName: string;
@@ -16,8 +16,6 @@ export interface ContactMessage {
 
 /** Resolves only once the email service confirms it accepted the message. */
 export async function sendContactMessage(form: ContactMessage): Promise<void> {
-  if (!ACCESS_KEY) throw new Error("Contact form has no access key configured");
-
   const name = `${form.firstName.trim()} ${form.lastName.trim()}`.trim();
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
