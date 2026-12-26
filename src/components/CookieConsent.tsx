@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Cookie } from 'lucide-react';
 import { getConsent, onOpenCookieSettings, setConsent, type Consent } from '@/lib/cookie-consent';
+import { stopChatWidget } from '@/components/ChatBot';
 
 /**
  * Cookie popup: a sheet along the bottom on phones, a card at the bottom-right
- * on larger screens (leaving room for a chat button below it), clear of the
- * hero text and buttons. It never blocks the page.
+ * above the chat button on larger screens, clear of the hero text and buttons.
+ * It never blocks the page. On phones the chat button is hidden until a choice
+ * is made (html[data-cookie-popup] in styles.css), as it would cover content.
  */
 export default function CookieConsent() {
   const [open, setOpen] = useState(false);
@@ -16,11 +18,21 @@ export default function CookieConsent() {
     return onOpenCookieSettings(() => setOpen(true));
   }, []);
 
+  useEffect(() => {
+    if (!open) return;
+    const root = document.documentElement;
+    root.toggleAttribute('data-cookie-popup', true);
+    return () => {
+      root.removeAttribute('data-cookie-popup');
+    };
+  }, [open]);
+
   if (!open) return null;
 
   const choose = (choice: Consent) => {
     setConsent(choice);
     setOpen(false);
+    if (choice === 'rejected') stopChatWidget();
   };
 
   const button =
@@ -29,7 +41,7 @@ export default function CookieConsent() {
   return (
     <section
       aria-label="Cookie choice"
-      className="cookie-popup fixed inset-x-3 bottom-3 z-[890] rounded-2xl border border-white/15 bg-gray-900 p-4 shadow-2xl sm:left-auto sm:right-[45px] sm:bottom-[136px] sm:w-[25rem] sm:p-5"
+      className="cookie-popup fixed inset-x-3 bottom-3 z-[890] rounded-2xl border border-white/15 bg-gray-900 p-4 shadow-2xl sm:left-auto sm:right-5 sm:bottom-[84px] sm:w-[25rem] sm:p-5"
       style={{ marginBottom: 'env(safe-area-inset-bottom)' }}
     >
       <h2 className="flex items-center gap-2 text-base font-semibold text-white">
@@ -37,7 +49,7 @@ export default function CookieConsent() {
         Your privacy, your choice
       </h2>
       <p className="mt-2 text-sm leading-relaxed text-gray-300">
-        Our chat assistant saves data in your browser and logs visits. If you reject, it only starts
+        Our chat assistant, by Voiceflow, saves data in your browser. If you reject, it only starts
         when you open it.{' '}
         <Link to="/cookie-policy" className="text-blue-400 underline underline-offset-2 hover:text-blue-300">
           Cookie Policy

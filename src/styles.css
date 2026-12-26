@@ -567,6 +567,10 @@ section {
   from { transform: translateY(24px); opacity: 0; }
 }
 .cookie-popup { animation: cookie-popup-in 0.3s ease-out; }
+/* On phones the chat button waits until the popup closes. */
+@media (max-width: 639px) {
+  [data-cookie-popup] :is(.chat-launcher, #voiceflow-chat) { visibility: hidden; }
+}
 @media (prefers-reduced-motion: reduce) {
   .cookie-popup { animation: none; }
 }

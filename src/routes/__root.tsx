@@ -16,6 +16,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import Navbar from "@/components/Navbar";
 import { whenPageIdle } from "@/lib/when-page-idle";
 
+import ChatBot from "@/components/ChatBot";
 import CookieConsent from "@/components/CookieConsent";
 
 function NotFoundComponent() {
@@ -222,6 +223,7 @@ function RootComponent() {
           </Suspense>
         </main>
         <Suspense fallback={null}>
+          <ChatBot />
           <CookieConsent />
         </Suspense>
       </div>

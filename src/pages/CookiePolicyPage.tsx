@@ -5,7 +5,7 @@ import { openCookieSettings } from '@/lib/cookie-consent';
 
 const CookiePolicyPage: React.FC = () => {
   // Keep this in step with what the site really does (see
-  // src/lib/cookie-consent.ts).
+  // src/lib/cookie-consent.ts and src/components/ChatBot.tsx).
   const sections = [
     {
       icon: Cookie,
@@ -28,8 +28,8 @@ const CookiePolicyPage: React.FC = () => {
       icon: MessageCircle,
       title: 'Our Chat Assistant',
       content: [
-        'The chat assistant is provided by Convocore. It is the only optional part of our website that saves information in your browser.',
-        'When it runs, it saves chat settings, such as its colour theme and when you last opened it, and your conversation if you use it. It also records your visit with Convocore.',
+        'The chat assistant is provided by Voiceflow. It is the only optional part of our website that saves information in your browser.',
+        'When it runs, it connects to Voiceflow and saves a random visitor ID in your browser. If you use the chat, it also saves your conversation there, and your messages are sent to Voiceflow so the assistant can reply.',
         'If you choose Accept, the chat starts automatically when you visit.',
         'If you choose Reject, or make no choice, the chat stays off and starts only if you open it yourself.'
       ]
@@ -46,7 +46,7 @@ const CookiePolicyPage: React.FC = () => {
       icon: ExternalLink,
       title: 'Other Services',
       content: [
-        'Some 3D graphics, images and chat files load from Spline, Unsplash and Convocore, and the chat uses Google Fonts. Like any web request, this shares technical details such as your IP address with them.',
+        'Some 3D graphics and images load from Spline and Unsplash, and the chat, when it runs, loads from Voiceflow. Like any web request, this shares technical details such as your IP address with them.',
         'Our booking links open Calendly, which is a separate website with its own cookies and cookie policy.'
       ]
     }

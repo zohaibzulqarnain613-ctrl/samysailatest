@@ -3,7 +3,7 @@ import { Shield, Mail, Lock, Eye, FileText, User, ArrowLeft, Cookie, Server, Ext
 import { Link } from '@tanstack/react-router';
 
 const PrivacyPolicyPage: React.FC = () => {
-  const lastUpdated = "December 25, 2026";
+  const lastUpdated = "December 26, 2026";
   const contactEmail = "support@samysai.ca";
 
   const sections = [
@@ -45,7 +45,7 @@ const PrivacyPolicyPage: React.FC = () => {
       title: "4. Cookies and Similar Technologies",
       content: (
         <>
-          Our website sets no cookies of its own and does not use analytics or advertising trackers. We save your cookie choice in your browser. Our chat assistant, provided by Convocore, saves data in your browser and records your visit, but only if you choose Accept or open the chat yourself. You can change your choice at any time on our{' '}
+          Our website sets no cookies of its own and does not use analytics or advertising trackers. We save your cookie choice in your browser. Our chat assistant, provided by Voiceflow, saves data in your browser and connects to Voiceflow, but only if you choose Accept or open the chat yourself. You can change your choice at any time on our{' '}
           <Link to="/cookie-policy" className="text-blue-400 underline underline-offset-4 hover:text-blue-300">
             Cookie Policy
           </Link>{' '}
@@ -57,7 +57,7 @@ const PrivacyPolicyPage: React.FC = () => {
       id: "third-party",
       icon: Server,
       title: "5. Third-Party Services",
-      content: "SamysAI may use third-party tools and service providers to operate parts of our website or services. These may include hosting (Vercel), our chat assistant (Convocore), contact form delivery (Web3Forms), scheduling (Calendly), CRM, and automation infrastructure providers. We only share information necessary for these providers to perform their functions."
+      content: "SamysAI may use third-party tools and service providers to operate parts of our website or services. These may include hosting (Vercel), our chat assistant (Voiceflow), contact form delivery (Web3Forms), scheduling (Calendly), CRM, and automation infrastructure providers. We only share information necessary for these providers to perform their functions."
     },
     {
       id: "security",
