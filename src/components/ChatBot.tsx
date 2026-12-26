@@ -19,6 +19,41 @@ const BUNDLE_URL = 'https://cdn.voiceflow.com/widget-next/bundle.mjs';
 const SCRIPT_ID = 'voiceflow-script';
 const GIVE_UP_MS = 20_000;
 
+/**
+ * Voiceflow fills the whole screen up to 768px wide. Keep that for phones, but
+ * use the desktop-style box at the bottom right on tablets and narrow windows,
+ * and fill the screen on phones held sideways, where the box is too short.
+ */
+const LAYOUT_CSS = `
+@media (min-width: 481px) and (max-width: 768px) and (min-height: 481px) {
+  .vfrc-chat__container {
+    inset: auto 20px 84px auto !important;
+    width: 400px !important;
+    height: calc(100% - 104px) !important;
+    max-height: 800px !important;
+  }
+  .vfrc-chat { border-radius: 16px !important; }
+}
+@media (max-height: 480px) {
+  .vfrc-chat__container {
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-height: none !important;
+    z-index: 1;
+  }
+  .vfrc-chat { border-radius: 0 !important; }
+}`;
+
+function applyLayout() {
+  const root = document.getElementById('voiceflow-chat')?.shadowRoot;
+  if (!root || root.querySelector('[data-samysai-layout]')) return;
+  const style = document.createElement('style');
+  style.setAttribute('data-samysai-layout', '');
+  style.textContent = LAYOUT_CSS;
+  root.appendChild(style);
+}
+
 /** Starts the Voiceflow widget once. A failed download can be tried again. */
 function loadChatWidget() {
   if (document.getElementById(SCRIPT_ID)) return;
@@ -87,6 +122,7 @@ export default function ChatBot() {
       const real = findRealLauncher();
       if (real) {
         window.clearInterval(timer);
+        applyLayout();
         real.setAttribute('aria-label', 'Open or close chat');
         if (waitingSince.current !== null) window.voiceflow?.chat?.open();
         setState('gone');
