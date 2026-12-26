@@ -91,9 +91,12 @@ export default function CardFlip({
             </div>
           ) : (
             <div className="absolute inset-0 flex items-center justify-center pt-8">
-              <div className="relative w-32 h-32 bg-gradient-to-br from-blue-500 via-purple-500 to-cyan-500 rounded-full flex items-center justify-center shadow-2xl group-hover:shadow-blue-500/60 transition-all duration-500 group-hover:scale-110 group-hover:rotate-12">
-                <div className="absolute inset-0 bg-gradient-to-br from-blue-400 to-purple-600 rounded-full opacity-0 group-hover:opacity-70 transition-opacity duration-500 blur-lg animate-pulse" />
-                <div className="text-white text-5xl font-bold relative z-10 group-hover:scale-110 transition-transform duration-500">
+              {/* No photo: the initial on a circle in the member's own colour. */}
+              <div
+                className="relative w-32 h-32 rounded-full flex items-center justify-center border-4 border-white/20 shadow-2xl group-hover:scale-110 group-hover:border-white/40 transition-all duration-500"
+                style={{ background: `linear-gradient(135deg, color-mix(in srgb, ${color}, white 25%), ${color} 45%, color-mix(in srgb, ${color}, black 45%))` }}
+              >
+                <div className="text-white text-5xl font-bold">
                   {title?.charAt(0)}
                 </div>
               </div>

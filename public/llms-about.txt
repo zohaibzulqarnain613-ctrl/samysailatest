@@ -25,5 +25,6 @@ The team is organized around key functional areas:
 - CEO: Samy (Strategy and Business Systems)
 - Head of AI: JZ (Automation and Conversational Systems)
 - Head of Web Development: Zaibi (Full-stack and Performance)
+- Head of CRM: Ash R (CRM Strategy and Follow-Up Automation)
 - Head of Content Creation: AZ (Messaging and Growth Content)
 - Head of App Development: Sufi K (Mobile and UX)

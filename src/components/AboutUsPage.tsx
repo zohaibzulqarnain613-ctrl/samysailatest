@@ -45,6 +45,16 @@ const AboutUsPage: React.FC = () => {
       imageUrl: "/images/IMG_2418_Original.webp"
     },
     {
+      name: "Ash R",
+      role: "Head of CRM",
+      tagline: "Every customer relationship deserves a clear next step.",
+      description: "Leads CRM strategy, from pipeline design to automated follow-up.",
+      message: "I lead CRM at SamysAI.\n\nA CRM should give a business one reliable view of its customers: who they are, what was last discussed, and what needs to happen next. We design pipelines around how a team actually sells and supports, then connect them to the calls, chats, forms, and emails where those conversations begin.\n\nMy focus is on clean data, timely follow-up, and automation that takes care of the routine updates, so the team can spend its time on the relationship rather than the record keeping.",
+      color: "#c9897b",
+      expertise: ['CRM Strategy', 'Pipeline Design', 'Follow-Up Automation', 'Customer Data'],
+      imageUrl: ""
+    },
+    {
       name: "Abdullah J",
       role: "Head of Cold Email Outreach",
       tagline: "Effective outreach is about timing and relevance.",
