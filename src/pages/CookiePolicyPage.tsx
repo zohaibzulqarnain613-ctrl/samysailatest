@@ -5,7 +5,7 @@ import { openCookieSettings } from '@/lib/cookie-consent';
 
 const CookiePolicyPage: React.FC = () => {
   // Keep this in step with what the site really does (see
-  // src/lib/cookie-consent.ts and src/components/ChatBot.tsx).
+  // src/lib/cookie-consent.ts).
   const sections = [
     {
       icon: Cookie,

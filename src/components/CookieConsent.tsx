@@ -2,13 +2,11 @@ import { useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Cookie } from 'lucide-react';
 import { getConsent, onOpenCookieSettings, setConsent, type Consent } from '@/lib/cookie-consent';
-import { clearChatStorage, isChatWidgetLoaded } from '@/components/ChatBot';
 
 /**
- * Cookie popup: a sheet along the bottom on phones, a card above the chat
- * button (bottom-right) on larger screens, clear of the hero text and buttons.
- * It never blocks the page. On phones the chat button is hidden until a choice
- * is made (html[data-cookie-popup] in styles.css), as it would cover content.
+ * Cookie popup: a sheet along the bottom on phones, a card at the bottom-right
+ * on larger screens (leaving room for a chat button below it), clear of the
+ * hero text and buttons. It never blocks the page.
  */
 export default function CookieConsent() {
   const [open, setOpen] = useState(false);
@@ -18,25 +16,11 @@ export default function CookieConsent() {
     return onOpenCookieSettings(() => setOpen(true));
   }, []);
 
-  useEffect(() => {
-    if (!open) return;
-    const root = document.documentElement;
-    root.toggleAttribute('data-cookie-popup', true);
-    return () => {
-      root.removeAttribute('data-cookie-popup');
-    };
-  }, [open]);
-
   if (!open) return null;
 
   const choose = (choice: Consent) => {
     setConsent(choice);
     setOpen(false);
-    if (choice === 'rejected') {
-      clearChatStorage();
-      // A running widget can't be stopped in place, so restart without it.
-      if (isChatWidgetLoaded()) window.location.reload();
-    }
   };
 
   const button =

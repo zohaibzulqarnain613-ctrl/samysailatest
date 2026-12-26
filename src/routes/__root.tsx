@@ -17,8 +17,6 @@ import Navbar from "@/components/Navbar";
 import { whenPageIdle } from "@/lib/when-page-idle";
 
 import CookieConsent from "@/components/CookieConsent";
-import { getConsent, onConsentChange } from "@/lib/cookie-consent";
-import { ChatLauncherPlaceholder, loadChatWidget, warmUpChatWidget } from "@/components/ChatBot";
 
 function NotFoundComponent() {
   return (
@@ -135,26 +133,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "dns-prefetch",
         href: "https://images.pexels.com",
       },
-      // Chat widget: connect to its servers and start downloading its files
-      // (365 KB) from the first moment, at LOW priority so the page's own
-      // files always go first. When the widget starts after page load its
-      // files are already here, so the chat bubble appears right away.
-      { rel: "preconnect", href: "https://cdn.convocore.ai" },
-      { rel: "preconnect", href: "https://na-cloudflare.vg-stuff.com", crossOrigin: "anonymous" },
-      { rel: "preconnect", href: "https://na-gcp-api.vg-stuff.com", crossOrigin: "anonymous" },
-      {
-        rel: "preload",
-        href: "https://cdn.convocore.ai/vg_live_build/vg_bundle.js",
-        as: "script",
-        fetchPriority: "low",
-      },
-      {
-        rel: "preload",
-        href: "https://cdn.convocore.ai/vg_live_build/styles.css",
-        as: "style",
-        fetchPriority: "low",
-      },
-
       {
         rel: "preload",
         href: appCss,
@@ -244,49 +222,9 @@ function RootComponent() {
           </Suspense>
         </main>
         <Suspense fallback={null}>
-          <DeferredChatBot />
-          <ChatLauncherPlaceholder />
           <CookieConsent />
         </Suspense>
       </div>
     </QueryClientProvider>
   );
 }
-
-function DeferredChatBot() {
-  useEffect(() => {
-    // 1) Connect to the widget's servers and fetch its files at low priority
-    //    straight away (they never block the page's own files).
-    warmUpChatWidget();
-    // 2) If cookies are accepted, start the widget the moment the page has
-    //    loaded, or on the first scroll / tap / key press if that comes sooner.
-    //    Without consent it starts only when the visitor taps the chat button.
-    const events = ['scroll', 'pointerdown', 'keydown', 'touchstart'] as const;
-    const start = () => {
-      cleanup();
-      loadChatWidget();
-    };
-    const cleanup = () => {
-      window.removeEventListener('load', start);
-      events.forEach((e) => window.removeEventListener(e, start));
-    };
-    const startIfAccepted = () => {
-      if (getConsent() !== 'accepted') return;
-      if (document.readyState === 'complete') {
-        start();
-      } else {
-        window.addEventListener('load', start, { once: true });
-        events.forEach((e) => window.addEventListener(e, start, { once: true, passive: true }));
-      }
-    };
-    startIfAccepted();
-    const offConsent = onConsentChange(startIfAccepted);
-    return () => {
-      offConsent();
-      cleanup();
-    };
-  }, []);
-
-  return null;
-}
-
