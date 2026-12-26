@@ -20,21 +20,20 @@ const SCRIPT_ID = 'voiceflow-script';
 const GIVE_UP_MS = 20_000;
 
 /**
- * Voiceflow fills the whole screen up to 768px wide. Keep that for phones, but
- * use the desktop-style box at the bottom right on tablets and narrow windows,
- * and fill the screen on phones held sideways, where the box is too short.
+ * Voiceflow works out the chat window's position only once, when it loads. If
+ * the window is resized or the device rotated after that, the chat gets stuck
+ * at the top left, so its place is set here for every size: a box above the
+ * button at the bottom right, or the full screen on phones (either way up).
  */
 const LAYOUT_CSS = `
-@media (min-width: 481px) and (max-width: 768px) and (min-height: 481px) {
-  .vfrc-chat__container {
-    inset: auto 20px 84px auto !important;
-    width: 400px !important;
-    height: calc(100% - 104px) !important;
-    max-height: 800px !important;
-  }
-  .vfrc-chat { border-radius: 16px !important; }
+.vfrc-chat__container {
+  inset: auto 20px 84px auto !important;
+  width: 400px !important;
+  height: calc(100% - 104px) !important;
+  max-height: 800px !important;
 }
-@media (max-height: 480px) {
+.vfrc-chat { border-radius: 16px !important; }
+@media (max-width: 480px), (max-height: 480px) {
   .vfrc-chat__container {
     inset: 0 !important;
     width: 100% !important;
